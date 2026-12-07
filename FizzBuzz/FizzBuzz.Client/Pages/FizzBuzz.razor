@@ -1,0 +1,91 @@
+﻿@page "/fizzbuzz"
+@using FizzBuzzPage.Models
+
+<PageTitle>FizzBuzz</PageTitle>
+
+<h1>FizzBuzz</h1>
+
+<EditForm Model="@fizzBuzzPageModel" OnValidSubmit="fizzBuzz">
+
+    <DataAnnotationsValidator />
+
+    <div class="fizzbuzz--input">
+        <InputNumber id="range-input" @bind-value="fizzBuzzPageModel.RangeValue" placeholder="Enter the maximum number (1–1000)" />
+        <ValidationMessage For="@(() => fizzBuzzPageModel.RangeValue)" />
+    </div>
+
+    <div class="fizzbuzz--input">
+        <InputNumber id="divider-input1" @bind-value="fizzBuzzPageModel.Divider1" placeholder="Enter the first divider" />
+        <ValidationMessage For="@(() => fizzBuzzPageModel.Divider1)" />
+    </div>
+
+    <div class="fizzbuzz--input">
+        <InputNumber id="divider-input2" @bind-value="fizzBuzzPageModel.Divider2" placeholder="Enter the second divider" />
+        <ValidationMessage For="@(() => fizzBuzzPageModel.Divider2)" />
+    </div>
+
+    <p>@resultMessage</p>
+
+    <button class="btn btn-primary" type="submit">Click me</button>
+
+</EditForm>
+
+@if (fizzBuzzResult.Any())
+{
+    <ul>
+        @foreach (var item in fizzBuzzResult)
+        {
+            <li>@item</li>
+        }
+    </ul>
+}
+
+@code {
+
+    private FizzBuzzPageModel fizzBuzzPageModel = new FizzBuzzPageModel();
+    private string resultMessage = string.Empty;
+    private List<string> fizzBuzzResult = new();
+
+    private void fizzBuzz()
+    {
+        try
+        {
+
+            resultMessage = string.Empty;
+            fizzBuzzResult.Clear();
+
+            int rangeValue = fizzBuzzPageModel.RangeValue!.Value;
+            int divider1 = fizzBuzzPageModel.Divider1!.Value;
+            int divider2 = fizzBuzzPageModel.Divider2!.Value;
+
+            for (int i = 1; i < rangeValue; i++)
+            {
+                if(i % divider1 == 0 && i % divider2 == 0)
+                {
+                    fizzBuzzResult.Add("FizzBuzz");
+                }
+                else if (i % divider1 == 0)
+                {
+                    fizzBuzzResult.Add("Fizz");
+                }
+                else if (i % divider2 == 0)
+                {
+                    fizzBuzzResult.Add("Buzz");
+                } else
+                {
+                    fizzBuzzResult.Add(i.ToString());
+                }
+            }
+
+            resultMessage = $"Range {rangeValue}, Divider 1: {divider1}, Divider 2: {divider2}";
+
+        } 
+        catch (Exception ex)
+        {
+
+            resultMessage = $"An error occurred: {ex.Message}";
+
+        }
+    }
+}
+
