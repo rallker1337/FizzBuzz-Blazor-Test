@@ -1,5 +1,6 @@
 {
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "sass": "^1.108.2"
   },
   "name": "fizzbuzz",
@@ -20,7 +21,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "sass:build": "sass --no-source-map Styles/main.scss wwwroot/custom.css",
-    "sass:watch": "sass --watch Styles/main.scss:wwwroot/custom.css"
+    "sass:watch": "sass --watch Styles/main.scss:wwwroot/custom.css",
+    "dev": "concurrently -k \"npm run sass:watch\" \"dotnet watch run\""
   },
   "keywords": [],
   "author": "",

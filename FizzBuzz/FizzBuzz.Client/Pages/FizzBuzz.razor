@@ -3,54 +3,104 @@
 
 <PageTitle>FizzBuzz</PageTitle>
 
-<h1>FizzBuzz</h1>
+<div class="fizzbuzz">
+    <h1>FizzBuzz</h1>
 
-<EditForm Model="@fizzBuzzPageModel" OnValidSubmit="fizzBuzz">
+    <EditForm EditContext="@editContext" OnValidSubmit="CalcFizzBuzz" class="fizzbuzz--container">
 
-    <DataAnnotationsValidator />
+        <DataAnnotationsValidator />
 
-    <div class="fizzbuzz--input">
-        <InputNumber id="range-input" @bind-value="fizzBuzzPageModel.RangeValue" placeholder="Enter the maximum number (1–1000)" />
-        <ValidationMessage For="@(() => fizzBuzzPageModel.RangeValue)" />
-    </div>
+        <div class="fizzbuzz--inputs-container">
+            <div class="fizzbuzz--input-container">
+                <label for="range-input">Enter the maximum number (5–1000)</label>
+                <InputNumber id="range-input" @bind-value="fizzBuzzPageModel.RangeValue" placeholder="Maximum Number" />
+                <ValidationMessage For="@(() => fizzBuzzPageModel.RangeValue)" />
+            </div>
 
-    <div class="fizzbuzz--input">
-        <InputNumber id="divider-input1" @bind-value="fizzBuzzPageModel.Divider1" placeholder="Enter the first divider" />
-        <ValidationMessage For="@(() => fizzBuzzPageModel.Divider1)" />
-    </div>
+            <div class="fizzbuzz--input-container">
+                <label for="divider-input1">Enter the first divider</label>
+                <InputNumber id="divider-input1"
+                             @bind-value="fizzBuzzPageModel.Divider1"
+                             placeholder="First Divider" />
+                <ValidationMessage For="@(() => fizzBuzzPageModel.Divider1)" />
+            </div>
 
-    <div class="fizzbuzz--input">
-        <InputNumber id="divider-input2" @bind-value="fizzBuzzPageModel.Divider2" placeholder="Enter the second divider" />
-        <ValidationMessage For="@(() => fizzBuzzPageModel.Divider2)" />
-    </div>
+            <div class="fizzbuzz--input-container">
+                <label for="divider-input2">Enter the second divider</label>
+                <InputNumber id="divider-input2"
+                             @bind-value="fizzBuzzPageModel.Divider2"
+                             placeholder="Second Divider" />
+                <ValidationMessage For="@(() => fizzBuzzPageModel.Divider2)" />
+            </div>
+        </div>
 
-    <p>@resultMessage</p>
+        <p>@resultMessage</p>
 
-    <button class="btn btn-primary" type="submit">Click me</button>
+        <button class="btn btn-primary submit" type="submit">Submit</button>
 
-</EditForm>
+    </EditForm>
 
-@if (fizzBuzzResult.Any())
-{
-    <ul>
-        @foreach (var item in fizzBuzzResult)
-        {
-            <li>@item</li>
-        }
-    </ul>
-}
+    @if (fizzBuzzResult.Any())
+    {
+        <ol type="1" class="fizzbuzz--list">
+            @foreach (var item in fizzBuzzResult)
+            {
+                <li class="fizzbuzz--list--item">@item</li>
+            }
+        </ol>
+    }
+</div>
 
 @code {
 
     private FizzBuzzPageModel fizzBuzzPageModel = new FizzBuzzPageModel();
-    private string resultMessage = string.Empty;
-    private List<string> fizzBuzzResult = new();
 
-    private void fizzBuzz()
+    private List<string> fizzBuzzResult = new();
+    private string resultMessage = string.Empty;
+
+    private EditContext editContext = default!;
+    private ValidationMessageStore dividerMessages = default!;
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(fizzBuzzPageModel);
+        dividerMessages = new ValidationMessageStore(editContext);
+
+        editContext.OnFieldChanged += (sender, args) =>
+        {
+            if (args.FieldIdentifier.FieldName is nameof(FizzBuzzPageModel.Divider1)
+                or nameof(FizzBuzzPageModel.Divider2))
+            {
+                ValidateDividers();
+            }
+        };
+
+        editContext.OnValidationRequested += (_, _) => ValidateDividers();
+    }
+
+    private void ValidateDividers()
+    {
+        var divider1Field = new FieldIdentifier(fizzBuzzPageModel, nameof(FizzBuzzPageModel.Divider1));
+        var divider2Field = new FieldIdentifier(fizzBuzzPageModel, nameof(FizzBuzzPageModel.Divider2));
+
+        dividerMessages.Clear(divider1Field);
+        dividerMessages.Clear(divider2Field);
+
+        if (fizzBuzzPageModel.Divider1.HasValue &&
+            fizzBuzzPageModel.Divider1 == fizzBuzzPageModel.Divider2)
+        {
+            const string message = "The dividers must be different.";
+            dividerMessages.Add(divider1Field, message);
+            dividerMessages.Add(divider2Field, message);
+        }
+
+        editContext.NotifyValidationStateChanged();
+    }
+
+    private void CalcFizzBuzz()
     {
         try
         {
-
             resultMessage = string.Empty;
             fizzBuzzResult.Clear();
 
@@ -77,14 +127,12 @@
                 }
             }
 
-            resultMessage = $"Range {rangeValue}, Divider 1: {divider1}, Divider 2: {divider2}";
+            resultMessage = string.Empty;
 
         } 
         catch (Exception ex)
         {
-
             resultMessage = $"An error occurred: {ex.Message}";
-
         }
     }
 }
