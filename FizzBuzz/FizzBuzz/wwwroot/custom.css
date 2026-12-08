@@ -61,7 +61,8 @@
   font-size: 0.9rem;
   font-weight: bold;
 }
-.fizzbuzz button.submit {
+
+button.btn {
   font-size: 0.9rem;
   font-weight: bold;
 }

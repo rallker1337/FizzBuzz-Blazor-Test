@@ -9,11 +9,11 @@ namespace FizzBuzzPage.Models
         public int? RangeValue { get; set; }
     
         [Required(ErrorMessage = "Please enter the first divider.")]
-        [Range(2, int.MaxValue, ErrorMessage = "Divider must be greater than 1.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Divider must be greater than 0.")]
         public int? Divider1 { get; set; }
     
         [Required(ErrorMessage = "Please enter the second divider.")]
-        [Range(2, int.MaxValue, ErrorMessage = "Divider must be greater than 1.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Divider must be greater than 0.")]
         public int? Divider2 { get; set; }
     }
 }
